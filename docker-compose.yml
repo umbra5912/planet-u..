@@ -1,0 +1,107 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-planet_u}
+      POSTGRES_USER: ${POSTGRES_USER:-planet_u}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - planet_u_pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-planet_u} -d ${POSTGRES_DB:-planet_u}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [planet-u]
+
+  api:
+    build: .
+    image: planet-u-backend:local
+    restart: unless-stopped
+    command: ["npm", "run", "start:api"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_NAME: ${COOKIE_NAME:-planet_u_session}
+      API_PORT: 3001
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      APP_NAME: planet-u-api
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3001/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [planet-u]
+
+  world:
+    image: planet-u-backend:local
+    restart: unless-stopped
+    command: ["npm", "run", "start:world"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      WORLD_PORT: 3002
+      WORLD_SERVER_ID: ${WORLD_SERVER_ID:-planet-u-starter-1}
+      WORLD_REGION_ID: ${WORLD_REGION_ID:-starter-1x1}
+      WORLD_SERVER_NAME: ${WORLD_SERVER_NAME:-ميناء أور-يو}
+      WORLD_PUBLIC_WS_URL: ${WORLD_PUBLIC_WS_URL:-ws://localhost:8080/ws}
+      WORLD_MAX_PLAYERS: ${WORLD_MAX_PLAYERS:-100}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      APP_NAME: planet-u-world
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3002/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [planet-u]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: planet-u-web:local
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [planet-u]
+
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${PUBLIC_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      world:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    networks: [planet-u]
+
+volumes:
+  planet_u_pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  planet-u:
+    driver: bridge

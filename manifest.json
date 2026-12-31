@@ -1,0 +1,75 @@
+{
+  "bundle": "planet-u-bundle",
+  "version": "0.4.0-10d-content-autounlock",
+  "target_runtime": "pwa-node24-postgresql",
+  "architecture": {
+    "client": "vanilla-canvas-pwa-no-game-engine",
+    "api": "independent-node-typescript-service",
+    "world_servers": "independent-authoritative-node-websocket-processes",
+    "database": "postgresql",
+    "rendering": "responsive-canvas-2d-adaptive-dpr-no-game-engine"
+  },
+  "load_order": [
+    "README.md",
+    "world/world-overview.md",
+    "world/rules-and-lore.md",
+    "world/vertical-slice-1x1km-forecast.md",
+    "db/migrations/001_core.sql",
+    "db/migrations/002_economy.sql",
+    "db/migrations/003_seed_cosmetics.sql",
+    "db/migrations/004_alliance_overlap.sql",
+    "db/migrations/005_rift_active_guard.sql",
+    "db/migrations/006_region_revenue.sql",
+    "db/migrations/007_content_unlocks.sql",
+    "db/migrations/008_server_content_autounlock.sql",
+    "src/shared/security.ts",
+    "src/eventSettlementService.ts",
+    "src/regionRevenueService.ts",
+    "src/riftSessionService.ts",
+    "src/allianceTreasuryService.ts",
+    "apps/api/src/index.ts",
+    "apps/world-server/src/index.ts",
+    "world/content-bible.md",
+    "world/content-catalog.json",
+    "apps/web/index.html"
+  ],
+  "immutable_rules": {
+    "region_revenue_split_pct": {
+      "reserve": 40,
+      "participants": 35,
+      "alliance": 15,
+      "burn": 10
+    },
+    "overextension_multipliers": [
+      1.0,
+      1.35,
+      1.85
+    ],
+    "target_sink_ratio_pct": [
+      55,
+      75
+    ],
+    "snapshot_smoothing_max_delta_pct": 10,
+    "alliance_daily_drain_cap_pct": 25,
+    "alliance_maturity_hours": 72,
+    "require_deterministic_for_update_order": true,
+    "require_idempotent_claim_key": true,
+    "client_cannot_supply_reward_amounts": true,
+    "world_servers_authoritative": true,
+    "content_unlocks_on_server_registration": true,
+    "world_npc_state_server_authoritative": true,
+    "server_registration_auto_unlocks_enabled_content": true,
+    "ten_d_means_ten_experience_layers_not_physical_dimensions": true
+  },
+  "generation_guards": [
+    "Do not drop CHECK constraints or economy_ledger audit inserts.",
+    "Do not reorder FOR UPDATE locks away from deterministic ID sorting.",
+    "Never accept wallet balances, positions, combat outcomes or reward amounts from the client as authoritative.",
+    "Only trusted server-side event settlement may provide participant IDs to distribute_region_revenue.",
+    "Keep ASCII identifiers and SQL/TS filenames untranslated.",
+    "A world server owns only its configured region_id; do not run duplicate authoritative writers for the same region without a shared ownership lease.",
+    "New world server registration must transactionally unlock all enabled auto-unlock content packs with ON CONFLICT DO NOTHING.",
+    "NPC transforms and rift phase snapshots are server-authored; client animation is presentation only.",
+    "Do not describe 10D as literal physical dimensions; it is a ten-layer immersive experience design target."
+  ]
+}
