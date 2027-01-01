@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07141d" />
+  <meta name="description" content="كوكب U — عالم MMO يجمع التقنية الكمية وطاقة Qi." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/planet-u.svg" />
+  <link rel="apple-touch-icon" href="/icons/planet-u-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <title>كوكب U — بوابة أور-يو</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <main id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <img src="/icons/planet-u.svg" alt="" class="brand-mark" />
+        <div>
+          <div class="brand-title">PLANET <span>U</span></div>
+          <div class="brand-subtitle">بوابة العوالم المستقلة</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="connection-pill"><span class="status-dot" id="connection-dot"></span><span id="connection-label">غير متصل</span></div>
+        <button class="icon-button" id="sound-button" aria-label="تشغيل الصوت" title="تشغيل الصوت">♫</button>
+        <button class="icon-button" id="install-button" hidden aria-label="تثبيت التطبيق" title="تثبيت التطبيق">↓</button>
+        <button class="icon-button" id="logout-button" hidden aria-label="تسجيل الخروج" title="تسجيل الخروج">↗</button>
+      </div>
+    </header>
+
+    <section id="auth-panel" class="auth-layout">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE FIRST RIFT · 01</div>
+        <h1>عالم واحد.<br /><span>قوتان.</span> مصير مفتوح.</h1>
+        <p>ادخل إلى أور-يو، استكشف الشريحة الأولى، واقترب من الشق الكمي. التقنية والـ Qi يلتقيان في عالم يتوسع مع كل موسم.</p>
+        <figure class="hero-art"><img src="/assets/planet-u-character-cast.png" alt="أبطال وشخصيات عالم Planet U" loading="lazy" /><figcaption>وجوه من عالم أور-يو · البشر والألف والأقزام وحراس العوالم</figcaption></figure>
+        <div class="feature-row">
+          <div class="feature-chip"><b>1×1</b><span>كم² — الشريحة الأولى</span></div>
+          <div class="feature-chip"><b>20</b><span>لاعباً في الاختبار</span></div>
+          <div class="feature-chip"><b>0</b><span>محركات ألعاب</span></div>
+        </div>
+      </div>
+
+      <form class="auth-card" id="auth-form">
+        <div class="card-kicker">بوابة الوصول</div>
+        <h2 id="auth-title">ابدأ رحلتك</h2>
+        <p class="muted" id="auth-description">أنشئ حساباً لحفظ شخصيتك ومكافآتك على الخادم.</p>
+        <label class="field-label" for="username">اسم المستخدم</label>
+        <input id="username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="مثال: RiftWalker" required />
+        <label class="field-label" for="password">كلمة المرور</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8 أحرف على الأقل" required />
+        <button class="primary-button full-button" type="submit" id="auth-submit">إنشاء الحساب والدخول <span>←</span></button>
+        <button class="text-button" type="button" id="auth-toggle">لديك حساب؟ تسجيل الدخول</button>
+        <div class="auth-message" id="auth-message" role="status"></div>
+        <div class="security-note"><span>◈</span> الأرصدة والمكافآت تُعتمد على الخادم، لا على جهازك.</div>
+      </form>
+    </section>
+
+    <section id="game-panel" class="game-layout" hidden>
+      <div class="game-main">
+        <div class="world-toolbar">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> VERTICAL SLICE · 1 KM²</div>
+            <h2>ميناء أور-يو <span class="region-tag">المنطقة التجريبية</span></h2>
+          </div>
+          <div class="world-toolbar-meta">
+            <span class="server-label" id="server-label">جارٍ اختيار الخادم…</span>
+            <span class="player-count" id="player-count">0 لاعب</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="world-canvas" aria-label="خريطة كوكب U التفاعلية"></canvas>
+          <div class="canvas-top-left"><span class="live-dot"></span> بث العالم مباشر</div>
+          <div class="canvas-coordinates" id="coordinates">X 120 · Y 780</div>
+          <div class="map-legend">
+            <span><i class="legend-dot harbor"></i> الميناء</span>
+            <span><i class="legend-dot radar"></i> برج الرادار</span>
+            <span><i class="legend-dot rift"></i> عتبة الشق</span>
+          </div>
+          <div class="rift-callout" id="rift-callout" hidden>
+            <span class="rift-glyph">✧</span>
+            <div><b>عتبة الشق الكمي</b><small id="rift-status">اقترب لبدء المعايرة</small></div>
+            <button id="rift-button" class="rift-button">تفاعل</button>
+          </div>
+          <div class="mobile-controls" id="mobile-controls">
+            <div class="joystick" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
+            <button class="mobile-action" id="mobile-action" aria-label="تفاعل">✧</button>
+          </div>
+          <div class="loading-overlay" id="world-loading"><div class="loader-ring"></div><b>جارٍ مزامنة العالم</b><span>الاتصال بالخادم المستقل…</span></div>
+        </div>
+
+        <div class="control-hint"><span>W A S D</span> أو الأسهم للحركة <i></i> <span>SHIFT</span> اندفاع <i></i> <span>E</span> تفاعل مع الشخصيات أو الشق</div>
+      </div>
+
+      <aside class="side-panel">
+        <section class="panel-card player-card">
+          <div class="panel-heading"><span>هوية المستكشف</span><span class="tiny-orbit">◉</span></div>
+          <div class="player-identity">
+            <div class="avatar-orb" id="avatar-orb"><span>U</span></div>
+            <div><b id="display-name">مستكشف</b><small>رحّالة الشقوق · المستوى 1</small></div>
+            <span class="online-state">متصل</span>
+          </div>
+          <div class="wallet-grid">
+            <div class="wallet-item"><span class="currency-icon shard">◈</span><div><small>أصداف الاندماج</small><b id="shards-balance">50</b></div></div>
+            <div class="wallet-item"><span class="currency-icon core">✧</span><div><small>جوهر الشق</small><b id="cores-balance">0</b></div></div>
+            <div class="wallet-item"><span class="currency-icon ingot">⬡</span><div><small>سبائك الميثاق</small><b id="ingots-balance">0</b></div></div>
+          </div>
+        </section>
+
+        <section class="panel-card mission-card">
+          <div class="panel-heading"><span>الحدث النشط</span><span class="event-tag">موسم تجريبي</span></div>
+          <div class="mission-art"><div class="mission-rift"></div><span>QUANTUM<br />FORECAST</span></div>
+          <h3>نبوءة الشق الكمي</h3>
+          <p>ثبّت ترددك عند العتبة البنفسجية وأكمل دورة المعايرة دون مغادرة النطاق.</p>
+          <div class="mission-meta"><span>مكافأة أساسية</span><b>25 ◈</b></div>
+          <div class="mission-footnote">المكافأة النهائية يحددها الخادم وفق حالة الاقتصاد.</div>
+        </section>
+
+        <section class="panel-card store-card">
+          <div class="store-heading"><div><div class="panel-heading">مظهر الشخصية</div><p>زينة فقط — لا تمنح أفضلية قتالية</p></div><button class="outline-button" id="open-store">المتجر ↗</button></div>
+          <div class="cosmetic-preview"><span class="preview-aura"></span><b>مجموعة ألوان Qi</b><small>مظاهر قابلة للجمع</small></div>
+        </section>
+
+        <div class="system-footnote"><span>●</span> العميل للعرض والتحكم فقط؛ الخادم يملك الحركة والاقتصاد والجوائز.</div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="store-modal" hidden>
+    <section class="store-modal" role="dialog" aria-modal="true" aria-labelledby="store-title">
+      <div class="modal-head"><div><div class="card-kicker">COLLECTION / 001</div><h2 id="store-title">متجر أور-يو</h2></div><button class="close-button" id="close-store" aria-label="إغلاق">×</button></div>
+      <p class="muted">اشترِ المظاهر بأصداف الاندماج التي تجمعها داخل اللعبة. لا توجد مشتريات بأموال حقيقية في هذه النسخة.</p>
+      <div id="store-items" class="store-items"></div>
+      <div class="store-disclaimer">المتجر الحالي تجريبي بعملة اللعب فقط. بوابة الدفع الحقيقية غير مفعّلة بعد.</div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
